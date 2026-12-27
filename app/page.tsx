@@ -14,6 +14,7 @@ import { ResearchTab } from "@/components/tabs/research-tab";
 import { SettingsTab } from "@/components/tabs/settings-tab";
 import { SecurityTab } from "@/components/tabs/security-tab";
 import { CropPlannerTab } from "@/components/tabs/crop-planner-tab";
+import { VegetablesTab } from "@/components/tabs/vegetables-tab";
 import { MarketTab } from "@/components/tabs/market-tab";
 import { SoilNutritionTab } from "@/components/tabs/soil-nutrition-tab";
 import { VoiceAgronomistTab } from "@/components/tabs/voice-agronomist-tab";
@@ -52,6 +53,7 @@ import {
   Droplets,
   Activity,
   Layers,
+  Menu,
 } from "lucide-react";
 import { useTranslation, SUPPORTED_LANGUAGES, Language, translateCrop } from "@/lib/i18n";
 
@@ -68,6 +70,7 @@ const getTabCategory = (tab: NavTab) => {
     case "soilNutrition":
     case "irrigation":
     case "cropPlanner":
+    case "vegetables":
       return "Agronomic AI";
     default:
       return "Intelligence & Tools";
@@ -84,6 +87,8 @@ const getTabTitle = (tab: NavTab) => {
       return "Digital Twin – 3D Land";
     case "health":
       return "AI Crop Health";
+    case "vegetables":
+      return "Vegetables & Horticulture";
     case "market":
       return "Market Intelligence & Prices";
     case "climate":
@@ -91,11 +96,13 @@ const getTabTitle = (tab: NavTab) => {
     case "soil":
       return "Soil Analysis";
     case "soilNutrition":
-      return "Soil Stoichiometry & NPK";
+      return "Soil & Nutrition";
     case "irrigation":
       return "Irrigation Management";
     case "voice-agronomist":
       return "AI Farmer Assistant";
+    case "advisor":
+      return "AI Agronomist Chat";
     case "yield":
       return "Reports & Analytics";
     case "settings":
@@ -103,11 +110,11 @@ const getTabTitle = (tab: NavTab) => {
     case "alerts":
       return "Multi-Hazard Alerts";
     case "security":
-      return "Cybersecurity Center";
+      return "Security Center";
     case "research":
-      return "Research Agronomy";
+      return "Research & Validation";
     case "cropPlanner":
-      return "Crop Planning & Rotations";
+      return "Crop Planner";
     default:
       return "Dashboard";
   }
@@ -126,19 +133,26 @@ export default function AgriTwinPlatform() {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [backendOnline, setBackendOnline] = useState<boolean>(true);
 
-  // Auth state: start with null so Login Page ALWAYS appears first!
+  // Auth state & mobile sidebar state
   const [currentUser, setCurrentUser] = useState<AuthLoginResponse | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   const { resolvedTheme, setTheme } = useTheme();
 
-  // Reset any cached session on initial entry to ensure Login Page appears first
+  // Restore active session if signed in (e.g. from /login redirect or page refresh)
   useEffect(() => {
     try {
-      localStorage.removeItem("agritwin_token");
-      localStorage.removeItem("agritwin_user");
-      sessionStorage.removeItem("agritwin_token");
-      sessionStorage.removeItem("agritwin_user");
+      const savedUser =
+        localStorage.getItem("agritwin_user") || sessionStorage.getItem("agritwin_user");
+      const savedToken =
+        localStorage.getItem("agritwin_token") || sessionStorage.getItem("agritwin_token");
+      if (savedUser && savedToken) {
+        const parsed = JSON.parse(savedUser) as AuthLoginResponse;
+        if (parsed && parsed.access_token) {
+          setCurrentUser(parsed);
+        }
+      }
     } catch {}
   }, []);
 
@@ -265,11 +279,13 @@ export default function AgriTwinPlatform() {
   // 2. Then, the Main Display appears
   return (
     <div className="flex h-screen w-full bg-[#F8F4EB] text-[#20352A] overflow-hidden font-sans animate-in fade-in duration-300">
-      {/* Sidebar Navigation (13 Modules) */}
+      {/* Sidebar Navigation (All 18 Modules + Mobile Drawer) */}
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         alertCount={unreadAlertCount}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
       {/* Main Content Area */}
@@ -281,9 +297,18 @@ export default function AgriTwinPlatform() {
         />
 
         {/* Top Navbar */}
-        <header className="h-16 shrink-0 border-b border-[#E5E1D6] bg-[#FFFEFA]/95 backdrop-blur-md px-6 flex items-center justify-between gap-4 select-none">
-          {/* Left: Breadcrumbs & Field Selector */}
-          <div className="flex items-center gap-3">
+        <header className="h-16 shrink-0 border-b border-[#E5E1D6] bg-[#FFFEFA]/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 select-none">
+          {/* Left: Mobile Menu Toggle, Breadcrumbs & Field Selector */}
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="md:hidden p-2 rounded-xl border border-[#E5E1D6] bg-[#F8F4EB] hover:bg-[#E4EBDD] text-[#173D2B] cursor-pointer"
+            >
+              <Menu className="size-4" />
+            </button>
             {/* Breadcrumbs */}
             <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#68756A] font-medium">
               <span className="font-bold text-[#173D2B]">AgriTwin AI</span>
@@ -432,6 +457,15 @@ export default function AgriTwinPlatform() {
             {activeTab === "cropPlanner" && (
               <CropPlannerTab
                 selectedField={selectedField}
+                onApplyCrop={handleCropChange}
+              />
+            )}
+
+            {activeTab === "vegetables" && (
+              <VegetablesTab
+                selectedField={selectedField}
+                onSetCrop={handleCropChange}
+                onNavigateTab={(tab) => setActiveTab(tab as NavTab)}
               />
             )}
 
