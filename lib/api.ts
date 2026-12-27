@@ -874,11 +874,13 @@ export async function loginUser(email: string, password: string): Promise<AuthLo
   const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
   });
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ detail: "Login failed" }));
-    throw new Error(errorData.detail || "Authentication error");
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(
+      errorData.detail || errorData.message || errorData.error || "Invalid email or password. Please verify your credentials."
+    );
   }
   const data = await res.json();
   return {
@@ -888,7 +890,7 @@ export async function loginUser(email: string, password: string): Promise<AuthLo
     user_id: data.user?.id || data.user_id || "usr-01",
     full_name: data.user?.name || data.user?.full_name || data.full_name || "Farm User",
     mobile: data.user?.mobile || data.mobile || "+91 98451 23456",
-    email: data.user?.email || data.email || email,
+    email: data.user?.email || data.email || email.trim().toLowerCase(),
   };
 }
 
@@ -899,14 +901,17 @@ export async function registerUser(data: {
   mobile: string;
   role: string;
 }): Promise<AuthLoginResponse> {
+  const payload = { ...data, email: data.email.trim().toLowerCase() };
   const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ detail: "Registration failed" }));
-    throw new Error(errorData.detail || "Registration error");
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(
+      errorData.detail || errorData.message || errorData.error || "Registration failed. Please check your details."
+    );
   }
   const resData = await res.json();
   return {
@@ -916,7 +921,7 @@ export async function registerUser(data: {
     user_id: resData.user?.id || resData.user_id || "usr-new",
     full_name: resData.user?.name || resData.user?.full_name || data.full_name,
     mobile: resData.user?.mobile || data.mobile,
-    email: resData.user?.email || data.email,
+    email: resData.user?.email || payload.email,
   };
 }
 
@@ -927,11 +932,13 @@ export async function forgotPassword(
   const res = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, new_password: newPassword }),
+    body: JSON.stringify({ email: email.trim().toLowerCase(), new_password: newPassword }),
   });
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ detail: "Password reset failed" }));
-    throw new Error(errorData.detail || "Password reset error");
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(
+      errorData.detail || errorData.message || errorData.error || "Password reset failed."
+    );
   }
   return await res.json();
 }

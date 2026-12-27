@@ -47,17 +47,17 @@ export function AuthModal({ isOpen, onClose, onLoginSuccess }: AuthModalProps) {
 
     try {
       if (activeMode === "login") {
-        const res = await loginUser(email, password);
+        const res = await loginUser(email.trim(), password);
         localStorage.setItem("agritwin_token", res.access_token);
         localStorage.setItem("agritwin_user", JSON.stringify(res));
         onLoginSuccess(res);
         onClose();
       } else {
         const res = await registerUser({
-          email,
+          email: email.trim(),
           password,
-          full_name: fullName,
-          mobile,
+          full_name: fullName.trim(),
+          mobile: mobile.trim(),
           role,
         });
         localStorage.setItem("agritwin_token", res.access_token);

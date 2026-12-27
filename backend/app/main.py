@@ -864,18 +864,23 @@ def get_karnataka_crops():
 
 @app.post("/api/auth/register", response_model=TokenResponse, tags=["Enterprise Auth"])
 def register_user(req: UserRegisterRequest, db: Session = Depends(get_db)):
-    existing = db.query(DBUser).filter(DBUser.email == req.email).first()
+    normalized_email = req.email.strip().lower()
+    existing = db.query(DBUser).filter(DBUser.email == normalized_email).first()
     if existing:
         raise HTTPException(status_code=400, detail="An account with this email address already exists.")
 
     new_id = f"usr-{int(datetime.now(timezone.utc).timestamp())}"
     hashed_pwd = hash_password(req.password)
-    resolved_name = req.name or req.full_name or req.email.split("@")[0]
+    resolved_name = (req.name or req.full_name or normalized_email.split("@")[0]).strip()
+    base_username = normalized_email.split("@")[0]
+    username = base_username
+    if db.query(DBUser).filter(DBUser.username == username).first():
+        username = f"{base_username}_{new_id[-4:]}"
     user = DBUser(
         id=new_id,
-        username=req.email.split("@")[0],
+        username=username,
         name=resolved_name,
-        email=req.email,
+        email=normalized_email,
         password_hash=hashed_pwd,
         mobile=req.mobile,
         role=req.role or "Farmer",
@@ -903,9 +908,10 @@ def register_user(req: UserRegisterRequest, db: Session = Depends(get_db)):
 
 @app.post("/api/auth/login", response_model=TokenResponse, tags=["Enterprise Auth"])
 def login_user(req: UserLoginRequest, db: Session = Depends(get_db)):
-    user = db.query(DBUser).filter(DBUser.email == req.email).first()
+    normalized_email = req.email.strip().lower()
+    user = db.query(DBUser).filter(DBUser.email == normalized_email).first()
     if not user or not user.password_hash or not verify_password(req.password, user.password_hash):
-        log_security_event(db, "FAILED_LOGIN", severity="WARNING", details=f"Invalid password attempt for email: {req.email}")
+        log_security_event(db, "FAILED_LOGIN", severity="WARNING", details=f"Invalid password attempt for email: {normalized_email}")
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     user.last_login = datetime.now(timezone.utc)
@@ -945,7 +951,8 @@ def logout_user(current_user: DBUser = Depends(get_current_user), db: Session = 
 
 @app.post("/api/auth/forgot-password", tags=["Enterprise Auth"])
 def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    user = db.query(DBUser).filter(DBUser.email == req.email).first()
+    normalized_email = req.email.strip().lower()
+    user = db.query(DBUser).filter(DBUser.email == normalized_email).first()
     if not user:
         raise HTTPException(status_code=404, detail="No registered account found with this email address.")
 
