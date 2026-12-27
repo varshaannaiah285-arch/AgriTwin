@@ -96,7 +96,7 @@ export function CopilotChat({ selectedPlotId }: CopilotChatProps) {
       const errBotMsg: Message = {
         id: botId,
         sender: "bot",
-        text: "Unable to receive response from Kisan Mitra AI assistant. Please verify that the backend server is running on http://localhost:8000.",
+        text: "Unable to receive response from Kisan Mitra AI assistant. Please verify that the backend API service is running and reachable.",
         time: "Just now",
       };
       setMessages((prev) => [...prev, errBotMsg]);

@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Geist_Mono, Inter } from "next/font/google"
 
 import "./globals.css"
@@ -11,6 +12,12 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: "AgriTwin AI — Intelligent Agricultural Digital Twin",
+  description:
+    "Physics-guided agricultural digital twin for climate-resilient crop production, 3D field monitoring, AI/ML stress prediction, and multilingual voice agronomy.",
+}
 
 export default function RootLayout({
   children,

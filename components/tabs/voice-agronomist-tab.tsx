@@ -461,13 +461,13 @@ export function VoiceAgronomistTab({ selectedField, selectedCrop }: VoiceAgronom
       }
     } catch (err: any) {
       console.error("Voice Agronomist request failed:", err);
-      const errorDetail = err?.message || "Please check network connection or verify FastAPI backend on port 8000.";
+      const errorDetail = err?.message || "Please check your network connection or verify the backend API service is reachable.";
       const errorAiMsg: ChatMessage = {
         id: `ai-error-${Date.now()}`,
         sender: "ai",
         text: selectedLang === "kn"
           ? `ಕ್ಷಮಿಸಿ, ಕಿಸಾನ್ ಮಿತ್ರ AI ಸರ್ವರ್‌ನಿಂದ ಪ್ರತಿಕ್ರಿಯೆ ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (${errorDetail}). ದಯವಿಟ್ಟು ಸರ್ವರ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.`
-          : `I was unable to receive a response from Kisan Mitra AI assistant (${errorDetail}). Please ensure the backend server is running on http://localhost:8000.`,
+          : `I was unable to receive a response from Kisan Mitra AI assistant (${errorDetail}). Please verify that the backend API service is running and reachable.`,
         spokenSummary: selectedLang === "kn"
           ? "ಸರ್ವರ್ ಸಂಪರ್ಕ ದೋಷ, ದಯವಿಟ್ಟು ಮರುಪ್ರಯತ್ನಿಸಿ."
           : "Connection error, please verify backend server.",
